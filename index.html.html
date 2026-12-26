@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>Study Mate</title>
+<style>
+:root{color-scheme:light;--navy:#172554;--blue:#2563eb;--pale:#eff6ff;--line:#dbe4f0;--muted:#64748b}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#dbeafe 0,#f8fafc 260px);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;padding:22px 14px 36px}
+main{max-width:560px;margin:auto}
+header{background:var(--navy);color:white;border-radius:22px;padding:24px 20px;margin-bottom:16px;box-shadow:0 10px 25px #17255420}
+.kicker{font-size:12px;letter-spacing:2px;opacity:.8;font-weight:700}
+h1{margin:7px 0 4px;font-size:30px}
+header p{margin:0;color:#dbeafe}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin:13px 0;box-shadow:0 5px 16px #0f172a0a}
+.progressline{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px}
+#count{color:var(--blue)}
+.track{height:10px;background:#e8eef7;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#2563eb,#22c55e);transition:width .2s}
+.task{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid #edf1f6}
+.task:last-child{border-bottom:0}
+.task input{width:21px;height:21px;accent-color:#2563eb;flex:none}
+.task .time{width:125px;flex:none;color:var(--muted);font-size:12px;font-weight:650}
+.task label{flex:1;font-size:14px;font-weight:600}
+.task.done label{text-decoration:line-through;color:#94a3b8}
+button{border:0;border-radius:12px;padding:13px 16px;font-weight:750;font-size:14px;cursor:pointer}
+#reset{width:100%;background:#fee2e2;color:#991b1b}
+.note{text-align:center;color:var(--muted);font-size:12px;margin:15px 4px}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="kicker">❄️ WINTER VACATION PLANNER</div>
+ <h1>ֆȶʊɖʏ ʍǟȶɛ</h1>
+ <p>Your daily routine • Study, relax & stay consistent</p>
+</header>
+<section class="card">
+ <div class="progressline"><span>Today's progress</span><span id="count">0 / 14</span></div>
+ <div class="track"><div id="bar"></div></div>
+</section>
+<section class="card" id="tasks">
+ <div class="task"><input type="checkbox"><span class="time">5:30 – 5:45 AM</span><label>Wake Up + Fresh</label></div>
+ <div class="task"><input type="checkbox"><span class="time">5:45 – 8:00 AM</span><label>Study</label></div>
+ <div class="task"><input type="checkbox"><span class="time">8:00 – 9:00 AM</span><label>Breakfast + Bath</label></div>
+ <div class="task"><input type="checkbox"><span class="time">9:00 – 10:30 AM</span><label>Relax</label></div>
+ <div class="task"><input type="checkbox"><span class="time">10:30 – 11:30 AM</span><label>Study</label></div>
+ <div class="task"><input type="checkbox"><span class="time">11:30 AM – 1:00 PM</span><label>Relax / Entertainment</label></div>
+ <div class="task"><input type="checkbox"><span class="time">1:00 – 2:00 PM</span><label>Lunch + Rest</label></div>
+ <div class="task"><input type="checkbox"><span class="time">2:00 – 3:00 PM</span><label>Study</label></div>
+ <div class="task"><input type="checkbox"><span class="time">3:00 – 5:00 PM</span><label>Relax</label></div>
+ <div class="task"><input type="checkbox"><span class="time">5:00 – 6:00 PM</span><label>Free Time</label></div>
+ <div class="task"><input type="checkbox"><span class="time">6:00 – 7:30 PM</span><label>Study</label></div>
+ <div class="task"><input type="checkbox"><span class="time">7:30 – 8:30 PM</span><label>Free Time + Dinner</label></div>
+ <div class="task"><input type="checkbox"><span class="time">8:30 – 9:35 PM</span><label>Study</label></div>
+ <div class="task"><input type="checkbox"><span class="time">9:35 PM</span><label>Sleep 😴</label></div>
+</section>
+<button id="reset">↻ Reset checklist for tomorrow</button>
+<p class="note">Your ticks stay saved on this browser until you reset them.</p>
+</main>
+<script>
+const boxes=[...document.querySelectorAll('.task input')];
+const count=document.getElementById('count'),bar=document.getElementById('bar');
+const storageKey='study-mate-winter-checklist';
+function update(){
+ const n=boxes.filter(b=>b.checked).length;
+ count.textContent=`${n} / ${boxes.length}`;
+ bar.style.width=`${n/boxes.length*100}%`;
+ boxes.forEach(b=>b.closest('.task').classList.toggle('done',b.checked));
+ try{localStorage.setItem(storageKey,JSON.stringify(boxes.map(b=>b.checked)))}catch(e){}
+}
+try{
+ const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');
+ boxes.forEach((b,i)=>b.checked=!!saved[i]);
+}catch(e){}
+boxes.forEach(b=>b.addEventListener('change',update));
+document.getElementById('reset').addEventListener('click',()=>{
+ boxes.forEach(b=>b.checked=false);
+ update();
+});
+update();
+</script>
+</body>
+</html>
